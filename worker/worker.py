@@ -1,18 +1,16 @@
 import time
-import requests
 
 from datetime import datetime, timedelta, timezone
 from worker.models import EmailQueue
 from worker.db import db
 from worker.email import send_email
-from sqlalchemy import update, select, exists
 
 def dequeue(limit=10):
     now = datetime.now(timezone.utc) 
 
     with db.session() as session, session.begin():
         tasks = (
-            session.query(EmailQueue.id, EmailQueue.status, EmailQueue.timestamp, EmailQueue.retries, EmailQueue.executions)
+            session.query(EmailQueue.id, EmailQueue.email_subject, EmailQueue.email_content, EmailQueue.status, EmailQueue.timestamp, EmailQueue.retries, EmailQueue.executions)
             .filter(
                 EmailQueue.status == "pending", 
                 EmailQueue.timestamp <= now
@@ -86,10 +84,8 @@ def queue_worker(app):
             for task in tasks:
                 try:
                     print(f"Processing task ID: {task.id}")
-                    print(task)
 
-                    payload = { "id": task.id }
-                    success = send_email(payload)
+                    success = send_email(task)
 
                     if not success:
                         raise Exception("Failed to send email")

@@ -1,11 +1,20 @@
-import time
+from flask_mail import Mail, Message
+from worker.db import db
+from worker.models import Recipients
 
-def send_email(payload: dict) -> bool:
+mail = Mail()
+
+def send_email(payload: tuple) -> bool:
     print(payload)
 
-    time.sleep(1)
+    with db.session() as session, session.begin():
+        recipients = db.session.query(Recipients.id, Recipients.email).limit(100).all()
 
-    if payload["id"] % 2 == 0:
-        return False
-    
+    msg = Message(
+        subject=payload.email_subject,
+        body=payload.email_content,
+        recipients=[r.email for r in recipients]
+    )
+    mail.send(msg)
+
     return True

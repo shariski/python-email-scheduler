@@ -1,12 +1,9 @@
-import time
+import threading
 from flask import Flask, jsonify, request
 from worker.db import db
-from worker.models import Users
 from worker.worker import queue_worker
-from flask_migrate import Migrate
-import threading
-
-migrate = Migrate()
+from worker.migrate import migrate
+from worker.email import mail
 
 def create_app(test_config=None):
     app = Flask(__name__, instance_relative_config=True)
@@ -14,6 +11,7 @@ def create_app(test_config=None):
 
     db.init_app(app)
     migrate.init_app(app, db)
+    mail.init_app(app)
     
     threading.Thread(target=queue_worker, args=(app,), daemon=True).start()
 

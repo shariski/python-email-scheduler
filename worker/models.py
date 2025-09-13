@@ -41,3 +41,10 @@ class EmailQueue(TimestampMixin, db.Model):
     )
     retries: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
     executions: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+
+class Recipients(TimestampMixin, db.Model):
+    __tablename__ = "recipients"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(nullable=False)
+
