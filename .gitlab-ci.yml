@@ -36,11 +36,17 @@ deploy:
         export CI_REGISTRY_IMAGE=\"$CI_REGISTRY_IMAGE\" &&
         export FLASK_SECRET_KEY=\"$FLASK_SECRET_KEY\" &&
         export DATABASE=\"$DATABASE\" &&
-        docker compose pull app &&
-        docker compose up -d --build app &&
-        docker compose exec -T app python migrate.py
+        export SQLALCHEMY_TRACK_MODIFICATION=\"$SQLALCHEMY_TRACK_MODIFICATION\" &&
+        export MAIL_SERVER=\"$MAIL_SERVER\" &&
+        export MAIL_PORT=\"$MAIL_PORT\" &&
+        export MAIL_USE_LTS=\"$MAIL_USE_LTS\" &&
+        export MAIL_USERNAME=\"$MAIL_USERNAME\" &&
+        export MAIL_PASSWORD=\"$MAIL_PASSWORD\" &&
+        export MAIL_DEFAULT_SENDER=\"$MAIL_DEFAULT_SENDER\" &&
+        docker compose pull web &&
+        docker compose up -d --build web
       "
   environment:
-    name: production
+    name: development
   only:
     - main
