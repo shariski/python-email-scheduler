@@ -1,8 +1,7 @@
 from datetime import datetime
 from sqlalchemy import Integer, String, func, DateTime, Enum
 from sqlalchemy.orm import Mapped, mapped_column
-from worker.db import db
-
+from .db import db
 
 class TimestampMixin:
     created_at: Mapped[datetime] = mapped_column(

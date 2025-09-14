@@ -1,8 +1,7 @@
-from flask_mail import Mail, Message
-from worker.db import db
-from worker.models import Recipients
-
-mail = Mail()
+from flask_mail import Message
+from app.db import db
+from app.mail import mail
+from app.models import Recipients
 
 def send_email(payload: tuple) -> bool:
     print(payload)
