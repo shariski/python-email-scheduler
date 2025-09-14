@@ -63,3 +63,12 @@ def acknowledge(ids):
             {EmailQueue.status: "success"}, 
             synchronize_session=False
         )
+
+def save_task(data):
+    task = EmailQueue(**data)
+    with db.session() as session, session.begin():
+        session.add(task)
+    
+    return data
+
+# def get_tasks(filter, options):
