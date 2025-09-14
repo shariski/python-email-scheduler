@@ -21,3 +21,5 @@ node_modules/
 data/
 
 migrations_old/
+
+docker-compose.yml
