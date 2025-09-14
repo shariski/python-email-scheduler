@@ -46,8 +46,7 @@ deploy:
         docker compose pull web &&
         docker compose up -d --build web &&
         docker compose exec -T -u "$SERVER_USER_ID" web flask --app wsgi db upgrade &&
-        docker compose up -d --build worker &&
-        docker compose exec -T worker python worker.py
+        docker compose up -d --build worker
       "
   environment:
     name: development
