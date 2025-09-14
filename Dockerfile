@@ -22,5 +22,5 @@ ENV FLASK_APP=splitype
 # Expose internal port (Docker Compose will handle external)
 EXPOSE 8888
 
-# Start Gunicorn server
-CMD ["gunicorn", "-w", "4", "-b", "0.0.0.0:8888", "wsgi:app"]
+# # Start Gunicorn server
+# CMD ["gunicorn", "-w", "4", "-b", "0.0.0.0:8888", "wsgi:app"]
