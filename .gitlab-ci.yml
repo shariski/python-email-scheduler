@@ -45,7 +45,7 @@ deploy:
         export MAIL_DEFAULT_SENDER=\"$MAIL_DEFAULT_SENDER\" &&
         docker compose pull web &&
         docker compose up -d --build web &&
-        docker compose exec -u "$SERVER_USER_ID" web flask --app wsgi db upgrade &&
+        docker compose exec -T -u "$SERVER_USER_ID" web flask --app wsgi db upgrade &&
         docker compose up -d --build worker &&
         docker compose exec -T worker python worker.py
       "
