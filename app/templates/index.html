@@ -153,7 +153,6 @@
                 .then(res => res.json())  // 👈 parse JSON
                 .then(data => {
                     let html = "";
-
                     ["pending", "process", "success"].forEach(status => {
                         html += `<h3>${status.charAt(0).toUpperCase() + status.slice(1)}</h3>`;
                         html += `<table>
@@ -170,6 +169,8 @@
                             html += `<tr><td colspan="8">No ${status} emails</td></tr>`;
                         } else {
                             data[status].forEach(q => {
+                                q.timestamp = q.timestamp.replace(" ", "T") + "Z";
+                                q.created_at = q.created_at + "Z"
                                 html += `<tr>
                                     <td>${q.id}</td>
                                     <td>${q.event_id}</td>
