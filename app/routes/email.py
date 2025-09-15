@@ -14,9 +14,6 @@ class EmailSchema(Schema):
 class RecipientSchema(Schema):
     email = fields.Email(required=True)
 
-class DeleteRecipientSchema(Schema):
-    id = fields.Str(required=True)
-
 class GetQueuesResponseSchema(Schema):
     id = fields.Int()
     event_id = fields.Int()
@@ -26,6 +23,10 @@ class GetQueuesResponseSchema(Schema):
     created_at = fields.DateTime()
     retries = fields.Int()
     executions = fields.Int()
+
+class GetRecipientsResponseSchema(Schema):
+    id = fields.Int()
+    email = fields.Email()
     
 
 @email_bp.route("/save_emails", methods=["POST"])
@@ -54,16 +55,20 @@ def add_recipient():
 
     return result, 201
 
-@email_bp.route("/delete_recipient", methods=["POST"])
-def delete_recipient():
-    try:
-        data = DeleteRecipientSchema().load(request.get_json())
-    except ValidationError as err:
-        return {"errors": err.messages}, 400
-    
-    result = email_sevice.delete_recipient(data)
+@email_bp.route("/recipients/delete/<int:id>", methods=["POST"])
+def delete_recipient(id):
+    result = email_sevice.delete_recipient(id)
 
-    return result, 200
+    return {"deleted": result}, 200
+
+@email_bp.route("/get_recipients", methods=["GET"])
+def get_recipients():
+    schema = GetRecipientsResponseSchema(many=True)
+    recipients = email_sevice.get_recipients()
+
+    result = { "recipients": schema.dump(recipients) }
+
+    return jsonify(result), 200
 
 @email_bp.route("/get_queues", methods=["GET"])
 def get_queues():

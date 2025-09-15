@@ -56,7 +56,17 @@
 
 <body>
 
-    <h1>Email Queue Dashboard</h1>
+    <!-- Header with Docs Link -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h1>Email Queue Dashboard</h1>
+        <a href="https://gitlab.com/shariski/jublia-test" target="_blank" style="
+            padding: 6px 12px;
+            background-color: #007BFF;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+        ">📘 Docs</a>
+    </div>
 
     <!-- Queue Data -->
     <div class="section">
@@ -75,35 +85,7 @@
             <button type="submit">Add</button>
         </form>
 
-        <div id="recipient-container">
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Email</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for r in recipients %}
-                    <tr>
-                        <td>{{ r.id }}</td>
-                        <td>{{ r.email }}</td>
-                        <td>
-                            <form action="{{ url_for('email.delete_recipient', id=r.id) }}" method="post"
-                                style="display:inline;">
-                                <button type="submit" onclick="return confirm('Delete this recipient?')">Delete</button>
-                            </form>
-                        </td>
-                    </tr>
-                    {% else %}
-                    <tr>
-                        <td colspan="3">No recipients available</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+        <div id="recipient-container"></div>
     </div>
 
     <!-- Email Queue Form -->
@@ -193,15 +175,73 @@
         }
         document.getElementById('refresh-queues').addEventListener('click', loadQueues);
 
+        function loadRecipients() {
+            fetch("{{ url_for('email.get_recipients') }}")
+                .then(res => res.json())
+                .then(data => {
+                    let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Email</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>`;
+
+                    if (data.recipients.length === 0) {
+                        html += `<tr><td colspan="3">No recipients available</td></tr>`;
+                    } else {
+                        data.recipients.forEach(r => {
+                            html += `
+                        <tr>
+                            <td>${r.id}</td>
+                            <td>${r.email}</td>
+                            <td>
+                                <button class="delete-recipient" data-id="${r.id}">Delete</button>
+                            </td>
+                        </tr>`;
+                        });
+                    }
+
+                    html += `</tbody></table>`;
+                    document.getElementById("recipient-container").innerHTML = html;
+                });
+        }
+
+        // Attach one listener to the container
+        document.getElementById("recipient-container").addEventListener("click", function (e) {
+            if (e.target.classList.contains("delete-recipient")) {
+                const id = e.target.dataset.id;
+
+                if (!confirm("Delete this recipient?")) return;
+
+                fetch(`/recipients/delete/${id}`, { method: "POST" })
+                    .then(res => res.json())
+                    .then(data => {
+                        loadRecipients();
+                    });
+            }
+        });
+
 
         // Recipient form AJAX
         document.getElementById('recipient-form').addEventListener('submit', function (e) {
             e.preventDefault();
-            const formData = new FormData(this);
-            fetch(this.action, { method: "POST", body: formData })
-                .then(res => res.text())
-                .then(html => {
-                    document.getElementById("recipient-container").innerHTML = html;
+
+            const payload = {
+                email: document.getElementById('email').value
+            };
+
+            fetch(this.action, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            })
+                .then(res => res.json())
+                .then(data => {
+                    loadRecipients();
                     this.reset();
                 });
         });
@@ -209,11 +249,21 @@
         // Queue form AJAX
         document.getElementById('queue-form').addEventListener('submit', function (e) {
             e.preventDefault();
-            const formData = new FormData(this);
-            fetch(this.action, { method: "POST", body: formData })
-                .then(res => res.text())
+            const payload = {
+                event_id: document.getElementById('event_id').value,
+                email_subject: document.getElementById('email_subject').value,
+                email_content: document.getElementById('email_content').value,
+                timestamp: document.getElementById('timestamp').value
+            };
+            console.log(payload);
+            fetch(this.action, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            })
+                .then(res => res.json())
                 .then(html => {
-                    document.getElementById("queue-container").innerHTML = html;
+                    loadQueues();
                     this.reset();
                     const now = new Date();
                     picker.value = now.toISOString().slice(0, 16);
@@ -221,6 +271,7 @@
                 });
         });
 
+        loadRecipients();
         loadQueues();
     </script>
 

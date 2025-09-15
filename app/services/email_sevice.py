@@ -30,8 +30,8 @@ def get_recipients(limit=100):
 
     return recipients
 
-def delete_recipient(filter):
+def delete_recipient(id):
     with db.session() as session, session.begin():
-        deleted = db.session.query(Recipients).filter(Recipients.id == filter["id"]).delete()
+        deleted = db.session.query(Recipients).filter(Recipients.id == id).delete()
 
     return deleted
