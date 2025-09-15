@@ -71,4 +71,14 @@ def save_task(data):
     
     return data
 
-# def get_tasks(filter, options):
+def get_queues(status="pending", limit=100):
+    with db.session() as session, session.begin():
+        tasks = (
+            session.query(EmailQueue.id, EmailQueue.event_id, EmailQueue.email_subject, EmailQueue.email_content, EmailQueue.status, EmailQueue.timestamp, EmailQueue.retries, EmailQueue.executions, EmailQueue.created_at)
+            .filter(EmailQueue.status == status)
+            .order_by(EmailQueue.timestamp.asc())
+            .limit(limit)
+            .all()
+        )
+
+        return tasks
