@@ -121,10 +121,26 @@
             return `${day} ${month} ${year} ${hours}:${minutes}`;
         }
 
+        function getSingaporeISOString(date = new Date()) {
+            // Convert to Singapore timezone
+            const sg = new Intl.DateTimeFormat("en-CA", {
+                timeZone: "Asia/Singapore",
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false
+            }).formatToParts(date);
+
+            const parts = Object.fromEntries(sg.map(p => [p.type, p.value]));
+            return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+        }
+
         const picker = document.getElementById('timestamp_picker');
         const hiddenInput = document.getElementById('timestamp');
         const now = new Date();
-        picker.value = now.toISOString().slice(0, 16);
+        picker.value = getSingaporeISOString();
         hiddenInput.value = formatTimestamp(now);
 
         picker.addEventListener('change', function () {
