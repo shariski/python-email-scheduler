@@ -2,6 +2,7 @@
 
 A lightweight web server and worker for scheduling and executing email delivery tasks.  
 Tasks are executed based on their scheduled timestamp, with built-in retry and monitoring features.
+Docs: https://gitlab.com/shariski/jublia-test
 
 ---
 
